@@ -1,0 +1,13 @@
+# Thư viện cần thiết cho toàn bộ hệ thống.
+# Cài bằng:  pip install -r requirements.txt
+#
+# Lưu ý: ứng dụng demo ở phần 5 (4_demo.py) chỉ dùng thư viện chuẩn của Python
+# (http.server, email), KHÔNG cần cài thêm Streamlit hay Flask.
+
+opencv-python>=4.8        # YuNet, GrabCut, xử lý ảnh, Gabor
+numpy>=1.24               # mảng và đại số tuyến tính
+scipy>=1.10               # thống kê (độ lệch phân phối màu)
+scikit-image>=0.21        # LBP, GLCM, HOG
+scikit-learn>=1.3         # StandardScaler, PCA, Pipeline
+pandas>=2.0               # đọc ghi tệp CSV danh mục ảnh
+matplotlib>=3.7           # vẽ biểu đồ đánh giá và sơ đồ khối

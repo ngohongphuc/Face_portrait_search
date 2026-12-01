@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.idea/
+.venv/
+
+# Dữ liệu và kết quả sinh ra khi chạy — không đưa lên git
+dataset/*.jpg
+data/raw/*
+data/queries/*
+data/result_grabcut/*
+database/*.db
+database/*.npy
+database/*.csv
+database/*.pkl
+models/*.onnx
+!**/.gitkeep

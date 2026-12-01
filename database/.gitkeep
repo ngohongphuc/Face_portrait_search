@@ -1,0 +1,2 @@
+database.db, features.npy, features.csv, pca_model.pkl
+Được sinh ra bởi: python 1_extract_offline.py

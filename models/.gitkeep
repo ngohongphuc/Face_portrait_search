@@ -1,0 +1,4 @@
+face_detection_yunet_2023mar.onnx (khoảng 0,2 MB)
+Tải bằng: python download_models.py
+Hoặc tải thủ công từ:
+https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx

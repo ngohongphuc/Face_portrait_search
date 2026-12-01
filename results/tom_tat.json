@@ -1,0 +1,220 @@
+{
+  "so_anh_csdl": null,
+  "so_truy_van_cung_nguoi": 100,
+  "so_truy_van_nguoi_la": 50,
+  "chi_so": {
+    "Precision@5": 0.092,
+    "Trần Precision@5": 0.8639999999999999,
+    "Precision@5 chuẩn hoá": 0.10416666666666664,
+    "Recall@5": 0.10416666666666664,
+    "Hit@1": 0.23,
+    "Hit@5": 0.36,
+    "MRR": 0.30835704737260206,
+    "mAP@5": 0.08073333333333332
+  },
+  "tap_mo": {
+    "auc": 0.5164,
+    "nguong": 0.6781394481658936,
+    "chinh_xac_can_bang": 0.55,
+    "diem_tb_cung_nguoi": 0.5496006679534912,
+    "diem_tb_nguoi_la": 0.5361220484972
+  },
+  "loai_bo_nhom": [
+    {
+      "cau_hinh": "Đầy đủ 4 nhóm (1 286 chiều)",
+      "so_chieu": 1286,
+      "hit_at_1": 0.24,
+      "hit_at_5": 0.37,
+      "ap_at_5": 0.08468333333333333,
+      "precision_chuan_hoa": 0.10816666666666666,
+      "mrr": 0.31618310793182336
+    },
+    {
+      "cau_hinh": "CHỈ nhóm Màu sắc",
+      "so_chieu": 282,
+      "hit_at_1": 0.12,
+      "hit_at_5": 0.19,
+      "ap_at_5": 0.0416,
+      "precision_chuan_hoa": 0.05266666666666667,
+      "mrr": 0.1710906857793182
+    },
+    {
+      "cau_hinh": "CHỈ nhóm Kết cấu",
+      "so_chieu": 115,
+      "hit_at_1": 0.09,
+      "hit_at_5": 0.2,
+      "ap_at_5": 0.034369444444444446,
+      "precision_chuan_hoa": 0.049833333333333334,
+      "mrr": 0.16263280390733148
+    },
+    {
+      "cau_hinh": "CHỈ nhóm Hình dáng",
+      "so_chieu": 345,
+      "hit_at_1": 0.22,
+      "hit_at_5": 0.32,
+      "ap_at_5": 0.08094444444444443,
+      "precision_chuan_hoa": 0.10166666666666666,
+      "mrr": 0.28451027981253973
+    },
+    {
+      "cau_hinh": "CHỈ nhóm Không gian",
+      "so_chieu": 544,
+      "hit_at_1": 0.17,
+      "hit_at_5": 0.33,
+      "ap_at_5": 0.06275,
+      "precision_chuan_hoa": 0.08883333333333333,
+      "mrr": 0.24317694783821128
+    },
+    {
+      "cau_hinh": "BỎ nhóm Màu sắc",
+      "so_chieu": 1004,
+      "hit_at_1": 0.22,
+      "hit_at_5": 0.37,
+      "ap_at_5": 0.08529999999999999,
+      "precision_chuan_hoa": 0.11333333333333333,
+      "mrr": 0.3023564067646884
+    },
+    {
+      "cau_hinh": "BỎ nhóm Kết cấu",
+      "so_chieu": 1171,
+      "hit_at_1": 0.21,
+      "hit_at_5": 0.36,
+      "ap_at_5": 0.08093611111111111,
+      "precision_chuan_hoa": 0.10849999999999999,
+      "mrr": 0.2941492417200584
+    },
+    {
+      "cau_hinh": "BỎ nhóm Hình dáng",
+      "so_chieu": 941,
+      "hit_at_1": 0.19,
+      "hit_at_5": 0.28,
+      "ap_at_5": 0.060866666666666666,
+      "precision_chuan_hoa": 0.08033333333333333,
+      "mrr": 0.24960784361825258
+    },
+    {
+      "cau_hinh": "BỎ nhóm Không gian",
+      "so_chieu": 742,
+      "hit_at_1": 0.23,
+      "hit_at_5": 0.39,
+      "ap_at_5": 0.08736666666666666,
+      "precision_chuan_hoa": 0.11316666666666667,
+      "mrr": 0.31621115444152814
+    },
+    {
+      "cau_hinh": "  khối con: hsv_toan_cuc",
+      "so_chieu": 96,
+      "hit_at_1": 0.07,
+      "hit_at_5": 0.15,
+      "ap_at_5": 0.023799999999999998,
+      "precision_chuan_hoa": 0.03766666666666667,
+      "mrr": 0.11765133734389485
+    },
+    {
+      "cau_hinh": "  khối con: lab_toan_cuc",
+      "so_chieu": 96,
+      "hit_at_1": 0.05,
+      "hit_at_5": 0.12,
+      "ap_at_5": 0.02541666666666667,
+      "precision_chuan_hoa": 0.035166666666666666,
+      "mrr": 0.10199324937612586
+    },
+    {
+      "cau_hinh": "  khối con: color_moments",
+      "so_chieu": 18,
+      "hit_at_1": 0.1,
+      "hit_at_5": 0.19,
+      "ap_at_5": 0.03046666666666667,
+      "precision_chuan_hoa": 0.04466666666666667,
+      "mrr": 0.14841535234237008
+    },
+    {
+      "cau_hinh": "  khối con: hsv_3_vung",
+      "so_chieu": 72,
+      "hit_at_1": 0.09,
+      "hit_at_5": 0.15,
+      "ap_at_5": 0.03141666666666667,
+      "precision_chuan_hoa": 0.045500000000000006,
+      "mrr": 0.13746830313950853
+    },
+    {
+      "cau_hinh": "  khối con: lbp",
+      "so_chieu": 10,
+      "hit_at_1": 0.04,
+      "hit_at_5": 0.07,
+      "ap_at_5": 0.011666666666666667,
+      "precision_chuan_hoa": 0.015833333333333335,
+      "mrr": 0.06668796731623847
+    },
+    {
+      "cau_hinh": "  khối con: eoh",
+      "so_chieu": 9,
+      "hit_at_1": 0.04,
+      "hit_at_5": 0.12,
+      "ap_at_5": 0.01795,
+      "precision_chuan_hoa": 0.03233333333333333,
+      "mrr": 0.09563096267226737
+    },
+    {
+      "cau_hinh": "  khối con: glcm",
+      "so_chieu": 16,
+      "hit_at_1": 0.02,
+      "hit_at_5": 0.07,
+      "ap_at_5": 0.007775,
+      "precision_chuan_hoa": 0.0155,
+      "mrr": 0.05523180667701638
+    },
+    {
+      "cau_hinh": "  khối con: gabor",
+      "so_chieu": 80,
+      "hit_at_1": 0.13,
+      "hit_at_5": 0.24,
+      "ap_at_5": 0.04628333333333333,
+      "precision_chuan_hoa": 0.064,
+      "mrr": 0.1895207261456881
+    },
+    {
+      "cau_hinh": "  khối con: hu_scalar",
+      "so_chieu": 11,
+      "hit_at_1": 0.02,
+      "hit_at_5": 0.06,
+      "ap_at_5": 0.006066666666666667,
+      "precision_chuan_hoa": 0.0125,
+      "mrr": 0.046487833894272815
+    },
+    {
+      "cau_hinh": "  khối con: ti_le_nhan_trac",
+      "so_chieu": 10,
+      "hit_at_1": 0.02,
+      "hit_at_5": 0.06,
+      "ap_at_5": 0.006566666666666666,
+      "precision_chuan_hoa": 0.0125,
+      "mrr": 0.04901118398383104
+    },
+    {
+      "cau_hinh": "  khối con: hog",
+      "so_chieu": 324,
+      "hit_at_1": 0.22,
+      "hit_at_5": 0.35,
+      "ap_at_5": 0.0825222222222222,
+      "precision_chuan_hoa": 0.10799999999999998,
+      "mrr": 0.2911905413233819
+    },
+    {
+      "cau_hinh": "  khối con: luoi_4x4",
+      "so_chieu": 544,
+      "hit_at_1": 0.17,
+      "hit_at_5": 0.33,
+      "ap_at_5": 0.06275,
+      "precision_chuan_hoa": 0.08883333333333333,
+      "mrr": 0.24317694783821128
+    }
+  ],
+  "thoi_gian_ms": {
+    "1_tien_xu_ly": 0.0025099133320812448,
+    "2_tach_nen": 43.22741054667101,
+    "3_trich_dac_trung": 75.37072790001578,
+    "4_giam_chieu": 1.5080822000072658,
+    "5_so_khop": 0.14892349333270732
+  }
+}
