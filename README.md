@@ -50,15 +50,20 @@ face-portrait-search/
 ├── preprocess.py             Phát hiện mặt, lọc tư thế, căn chỉnh hai mắt
 ├── segmentation.py           Tách nền bằng GrabCut có ràng buộc hình học
 ├── feature_extractors.py     Trích 4 nhóm đặc trưng, chuẩn hoá L2 hai cấp
-├── db.py                     Lớp quản trị CSDL SQLite (6 bảng)
+├── db.py                     Lớp quản trị CSDL SQLite (5 bảng)
 ├── search_engine.py          Lõi tìm kiếm, dùng chung cho script 2, 3, 4
 │
 ├── ── Công cụ phụ ────────────────────────────────────────────────────
 ├── celeba_hq_meta.py         Khảo sát nhãn giới tính và danh tính của CelebA-HQ
 ├── check_detection.py        Chẩn đoán khâu phát hiện mặt, chọn DETECT_MAX_SIDE
-├── debug_mask_preview.py     Xem trực quan chất lượng mặt nạ tách nền
+├── debug_mask_preview.py     Xem nhanh mặt nạ tách nền trên vài ảnh ngẫu nhiên
+├── lay_anh_tach_nen.py       Tách nền MỘT ảnh bất kỳ, ghi mặt nạ + ảnh đã tách nền
+├── xuat_tach_nen.py          Tách nền TOÀN BỘ dữ liệu, ghi vào data/tach_nen/
+├── xem_csdl.py               Xem nội dung database.db (chỉ đọc)
 ├── download_models.py        Tải mô hình YuNet về thư mục models/
 ├── make_figures.py           Sinh sơ đồ khối và hình minh hoạ cho báo cáo
+├── 5_experiments.py          Sáu thí nghiệm bổ sung cho phần đánh giá
+├── 6_make_figures2.py        Sinh hình cho báo cáo mở rộng
 │
 ├── ── Dữ liệu ────────────────────────────────────────────────────────
 ├── models/                   face_detection_yunet_2023mar.onnx
@@ -68,9 +73,10 @@ face-portrait-search/
 │   ├── queries.csv           Danh mục 150 ảnh truy vấn
 │   ├── queries/              150 ảnh truy vấn
 │   ├── raw/                  Ảnh gốc chưa xử lý (nếu có)
-│   └── result_grabcut/       Ảnh debug mặt nạ tách nền
+│   ├── result_grabcut/       Ảnh debug mặt nạ tách nền (debug_mask_preview.py)
+│   └── tach_nen/             Mặt nạ + ảnh đã tách nền của toàn bộ dữ liệu (xuat_tach_nen.py)
 ├── database/                 Sinh ra ở bước 1_extract_offline.py
-│   ├── database.db           CSDL SQLite, 6 bảng
+│   ├── database.db           CSDL SQLite, 5 bảng
 │   ├── pca_model.pkl         Pipeline StandardScaler + PCA
 │   ├── features.npy          Ma trận 1 150 × 256 (bản sao để nạp nhanh)
 │   └── pca_variance.npy      Phương sai từng thành phần chính
@@ -157,14 +163,8 @@ loại ảnh quay nghiêng hoặc cúi ngửa quá ngưỡng, căn chỉnh hai m
 
 Tỉ lệ thực tế khi nhóm chạy: 78,2% ảnh đạt yêu cầu, 21,6% bị loại do quay nghiêng.
 
-Muốn kiểm tra chất lượng tách nền trước khi trích đặc trưng:
-
-```bash
-python debug_mask_preview.py
-```
-
-Lệnh này xuất ảnh ghép ba phần (ảnh gốc | mặt nạ | ảnh đã tách nền) vào
-`data/result_grabcut/`.
+Muốn kiểm tra hoặc xuất kết quả tách nền trước khi trích đặc trưng, xem mục
+[Tách nền: xem và xuất ảnh đã tách nền](#tách-nền-xem-và-xuất-ảnh-đã-tách-nền).
 
 ### Bước 1 — Trích đặc trưng và dựng CSDL (Phần 3)
 
@@ -259,6 +259,108 @@ python make_figures.py
 
 Xuất ra `results/`: sơ đồ khối hệ thống, một ví dụ truy vấn thành công, một ví dụ
 truy vấn thất bại, và bảng điểm dạng hình.
+
+### Tách nền: xem và xuất ảnh đã tách nền
+
+Hệ thống **không lưu** ảnh đã tách nền: tệp trong `dataset/` và `data/queries/` là
+ảnh 256 × 256 đã căn chỉnh nhưng **còn nguyên nền**. Mặt nạ được tính lại mỗi lần
+trích đặc trưng (trong `1_extract_offline.py` và `search_engine.py`), dùng xong thì
+bỏ. Ba script dưới đây cho phép lấy kết quả tách nền ra tệp để xem hoặc trình bày.
+Cả ba gọi **đúng hàm `create_foreground_mask`** trong `segmentation.py` mà hệ thống
+dùng, và **không sửa** `dataset/`, `database.db` hay mô hình PCA.
+
+Chỉ cần đã có ảnh trong `dataset/` (hoặc một ảnh bất kỳ) và đã tải mô hình YuNet
+(mục 3.3). Không cần chạy bước 1 trước.
+
+| Mục đích | Script | Kết quả ghi vào |
+|---|---|---|
+| Xem nhanh vài ảnh | `debug_mask_preview.py` | `data/result_grabcut/` |
+| Tách nền một ảnh bất kỳ | `lay_anh_tach_nen.py` | `results/tach_nen_demo/` |
+| Tách nền toàn bộ dữ liệu | `xuat_tach_nen.py` | `data/tach_nen/` |
+
+#### a) Xem nhanh chất lượng mặt nạ
+
+```bash
+python debug_mask_preview.py            # 12 ảnh ngẫu nhiên trong dataset/
+python debug_mask_preview.py --n 24     # 24 ảnh
+```
+
+Mỗi ảnh xuất ra là một hình ghép ba phần: ảnh gốc | mặt nạ | ảnh đã tách nền.
+
+#### b) Tách nền một ảnh
+
+```bash
+python lay_anh_tach_nen.py dataset/p0001_01.jpg                   # ảnh trong CSDL
+python lay_anh_tach_nen.py ~/Desktop/anh_cua_toi.jpg --nen trang  # ảnh bất kỳ, nền trắng
+python lay_anh_tach_nen.py dataset/p0001_01.jpg --out ket_qua/    # đổi thư mục ghi
+```
+
+Ảnh đúng 256 × 256 được coi là đã căn chỉnh. Ảnh khác kích thước (ảnh chụp thường,
+chưa căn chỉnh) sẽ được tự động phát hiện mặt, xoay thẳng và cắt về 256 × 256
+trước khi tách nền, giống cách demo xử lý ảnh tải lên.
+
+Với mỗi ảnh `<tên>`, script ghi 4 tệp:
+
+| Tệp | Nội dung |
+|---|---|
+| `<tên>_can_chinh.jpg` | Ảnh 256 × 256 đã căn chỉnh, chưa tách nền |
+| `<tên>_mask.png` | Mặt nạ nhị phân: trắng (255) = người, đen (0) = nền |
+| `<tên>_tach_nen.png` | Ảnh đã tách nền: nền trong suốt, hoặc trắng/đen nếu dùng `--nen` |
+| `<tên>_ghep.jpg` | Ba hình trên ghép cạnh nhau để xem nhanh |
+
+Dùng trong code Python khác:
+
+```python
+from lay_anh_tach_nen import tach_nen
+
+anh_can_chinh, mask, anh_tach_nen = tach_nen("dataset/p0001_01.jpg", nen="trang")
+```
+
+#### c) Tách nền toàn bộ dữ liệu
+
+```bash
+python xuat_tach_nen.py                    # 1 000 ảnh trong dataset/
+python xuat_tach_nen.py --tap queries      # 150 ảnh truy vấn
+python xuat_tach_nen.py --tap all          # cả 1 150 ảnh
+python xuat_tach_nen.py --n 20             # chạy thử 20 ảnh đầu
+python xuat_tach_nen.py --tap all --nen trang   # nền trắng, xuất JPG (nhẹ hơn)
+```
+
+| Tham số | Giá trị | Ý nghĩa |
+|---|---|---|
+| `--tap` | `gallery` (mặc định), `queries`, `all` | Tập ảnh cần tách nền |
+| `--nen` | `trong` (mặc định), `trang`, `den` | Nền trong suốt (PNG) hoặc tô trắng/đen (JPG) |
+| `--n` | số nguyên, `0` = tất cả | Chỉ xử lý n ảnh đầu |
+| `--out` | đường dẫn | Thư mục ghi, mặc định `data/tach_nen/` |
+
+Kết quả:
+
+```
+data/tach_nen/
+├── mask/<tên>.png     mặt nạ nhị phân 256 × 256
+├── anh/<tên>.png      ảnh đã tách nền (hoặc .jpg nếu dùng --nen trang/den)
+└── thong_ke.csv       tỉ lệ diện tích vùng người của từng ảnh
+```
+
+Khi nhóm chạy với `--tap all` trên MacBook: khoảng 50 giây cho 1 150 ảnh (khoảng
+40 ms/ảnh). Vùng người chiếm trung bình 55,8% ảnh, nhỏ nhất 47,4%, lớn nhất 63,2%.
+Thư mục kết quả nặng khoảng 170 MB với nền trong suốt.
+
+#### Lưu ý
+
+- Chạy lại sẽ **ghi đè** tệp cùng tên. Nếu xuất cả nền trong suốt lẫn nền trắng vào
+  cùng thư mục, `anh/` sẽ có cả `.png` và `.jpg`; nên dùng `--out` để tách riêng.
+- `data/tach_nen/` và `results/tach_nen_demo/` đã được đưa vào `.gitignore`: đây là
+  ảnh khuôn mặt từ CelebA (không được phát tán lại, xem mục 10), lại nặng và tạo lại
+  được bất cứ lúc nào bằng các lệnh trên.
+- Tách nền **giữ khuôn mặt và phần tóc sát đường chân tóc**, còn tóc xoã hai bên phần
+  lớn bị loại vì nằm ngoài ellipse ngoài hoặc trùng màu với nền. Đo trên 1 000 ảnh,
+  mặt nạ giữ trung bình khoảng 53% "ô tóc" (y 0–14%, x 20–80% chiều rộng ảnh),
+  trong đó gần một nửa là da trán.
+- Muốn đổi cách tách nền, sửa các hằng số đầu tệp `segmentation.py` (`CORE_SCALE`,
+  `OUTER_SCALE`, `GRABCUT_ITERS`, `GRABCUT_SIZE`), kiểm tra lại bằng
+  `debug_mask_preview.py`, rồi **chạy lại bước 1** để vector trong CSDL khớp với
+  mặt nạ mới.
 
 ---
 
