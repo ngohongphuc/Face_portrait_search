@@ -4,10 +4,9 @@ db.py
 Lớp quản trị CƠ SỞ DỮ LIỆU ĐẶC TRƯNG (Phần 3 của đề bài).
 
 Toàn bộ thông tin của hệ thống được lưu trong MỘT tệp SQLite duy nhất
-(database/features.db), gồm 6 bảng:
+(database/features.db), gồm 5 bảng:
 
     images          mỗi dòng là một bức ảnh trong CSDL hoặc trong tập truy vấn
-    attributes      24 thuộc tính ngữ nghĩa lấy từ nhãn gốc của CelebA-HQ
     feature_groups  mô tả 4 nhóm đặc trưng: tên, vị trí trong vector, số chiều
     features_raw    vector thô 1 286 chiều của từng ảnh, lưu dạng BLOB float32
     features_pca    vector 256 chiều sau PCA, lưu dạng BLOB float32
@@ -53,12 +52,6 @@ NHOM_DAC_TRUNG = [
     ("spatial", 742,  544,  "Không gian: lưới 4x4, mỗi ô HSV 24 + LBP 10"),
 ]
 
-THUOC_TINH = [
-    "Young", "Smiling", "Heavy_Makeup", "Wearing_Lipstick", "Eyeglasses", "Bangs",
-    "Black_Hair", "Blond_Hair", "Brown_Hair", "Gray_Hair", "Wavy_Hair", "Straight_Hair",
-    "Wearing_Earrings", "Wearing_Hat", "Pale_Skin", "Oval_Face", "High_Cheekbones",
-    "Big_Lips", "Big_Nose", "Pointy_Nose", "Narrow_Eyes", "Arched_Eyebrows", "Rosy_Cheeks",
-]
 
 
 def _blob(v: np.ndarray) -> bytes:
@@ -99,7 +92,7 @@ class FeatureDB:
         """Dựng 6 bảng. Đặt xoa_cu=True để xoá sạch dữ liệu cũ và làm lại từ đầu."""
         c = self.con
         if xoa_cu:
-            for t in ("features_pca", "features_raw", "attributes",
+            for t in ("features_pca", "features_raw",
                       "images", "feature_groups", "pca_model"):
                 c.execute(f"DROP TABLE IF EXISTS {t}")
 
@@ -117,13 +110,6 @@ class FeatureDB:
         )""")
         c.execute("CREATE INDEX IF NOT EXISTS ix_images_person ON images(person_id)")
         c.execute("CREATE INDEX IF NOT EXISTS ix_images_split  ON images(split)")
-
-        cols = ",\n            ".join(f"{t} INTEGER" for t in THUOC_TINH)
-        c.execute(f"""
-        CREATE TABLE IF NOT EXISTS attributes (
-            image_id INTEGER PRIMARY KEY REFERENCES images(image_id) ON DELETE CASCADE,
-            {cols}
-        )""")
 
         c.execute("""
         CREATE TABLE IF NOT EXISTS feature_groups (
@@ -179,14 +165,6 @@ class FeatureDB:
             return cur.lastrowid
         return self.con.execute(
             "SELECT image_id FROM images WHERE file_name=?", (file_name,)).fetchone()[0]
-
-    def them_thuoc_tinh(self, image_id: int, gia_tri: dict):
-        """Lưu 23 nhãn ngữ nghĩa của một ảnh (giá trị 0/1)."""
-        cols = ",".join(THUOC_TINH)
-        q = ",".join("?" * len(THUOC_TINH))
-        self.con.execute(
-            f"INSERT OR REPLACE INTO attributes (image_id,{cols}) VALUES (?,{q})",
-            (image_id, *[int(gia_tri.get(t, 0)) for t in THUOC_TINH]))
 
     def luu_vector_tho(self, image_id: int, v: np.ndarray):
         self.con.execute(

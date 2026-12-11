@@ -14,3 +14,8 @@ database/*.csv
 database/*.pkl
 models/*.onnx
 !**/.gitkeep
+
+# Ảnh tách nền xuất ra (ảnh khuôn mặt CelebA, nặng, tạo lại được bằng xuat_tach_nen.py)
+data/tach_nen/
+results/tach_nen_demo/
+.DS_Store

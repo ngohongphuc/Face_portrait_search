@@ -350,7 +350,7 @@ CSDL đa phương tiện không truy vấn bằng **so khớp chính xác** ki�
 
 Dự án dùng **mô hình quan hệ (relational) mở rộng để chứa vector đặc trưng**, cài đặt bằng SQLite. Có thể gọi là mô hình lai: phần quan hệ quản lý siêu dữ liệu, còn phần vector phục vụ tìm kiếm theo nội dung (CBIR).
 
-### Lược đồ 6 bảng
+### Lược đồ 5 bảng
 
 ```
                      ┌──────────────────────┐
@@ -361,13 +361,13 @@ Dự án dùng **mô hình quan hệ (relational) mở rộng để chứa vecto
                      │    split (index)     │
                      │    rel_path, w, h... │
                      └──────────┬───────────┘
-          1–1 │                 1–1 │                1–1 │
-   ┌──────────▼───────┐ ┌──────────▼───────┐ ┌──────────▼───────┐
-   │ attributes       │ │ features_raw     │ │ features_pca     │
-   │ PK,FK image_id   │ │ PK,FK image_id   │ │ PK,FK image_id   │
-   │ 23 cột 0/1       │ │ n_dim = 1286     │ │ n_dim = 256      │
-   │ (Young, Smiling…)│ │ vector BLOB      │ │ vector BLOB      │
-   └──────────────────┘ └──────────────────┘ └──────────────────┘
+                     1–1 │          1–1 │
+              ┌──────────▼───────┐ ┌──▼───────────────┐
+              │ features_raw     │ │ features_pca     │
+              │ PK,FK image_id   │ │ PK,FK image_id   │
+              │ n_dim = 1286     │ │ n_dim = 256      │
+              │ vector BLOB      │ │ vector BLOB      │
+              └──────────────────┘ └──────────────────┘
 
    ┌───────────────────┐        ┌─────────────────────────┐
    │ feature_groups    │        │ pca_model (chỉ 1 dòng)  │
@@ -381,7 +381,6 @@ Dự án dùng **mô hình quan hệ (relational) mở rộng để chứa vecto
 | Bảng | Nội dung |
 |---|---|
 | `images` | Mỗi dòng một ảnh: tên tệp, `person_id`, thuộc tập nào (`gallery` / `query_same` / `query_unseen`), đường dẫn, kích thước |
-| `attributes` | 23 nhãn ngữ nghĩa lấy từ CelebA-HQ (Young, Smiling, Eyeglasses, Bangs…) |
 | `feature_groups` | Mô tả 4 nhóm đặc trưng: tên, vị trí bắt đầu, số chiều |
 | `features_raw` | Vector thô 1 286 chiều, BLOB `float32` |
 | `features_pca` | Vector 256 chiều sau PCA, BLOB `float32` |
@@ -389,11 +388,11 @@ Dự án dùng **mô hình quan hệ (relational) mở rộng để chứa vecto
 
 ### Các điểm thiết kế đáng nói
 
-- **Quan hệ 1–1** giữa `images` và ba bảng vệ tinh, dùng khoá ngoại với `ON DELETE CASCADE`: xoá một ảnh thì vector và nhãn của nó tự động bị xoá theo, nên vector không bao giờ lệch khỏi ảnh. Đây là ưu điểm so với cách giữ tệp `.npy` và `.csv` song song.
+- **Quan hệ 1–1** giữa `images` và hai bảng vector, dùng khoá ngoại với `ON DELETE CASCADE`: xoá một ảnh thì hai vector của nó tự động bị xoá theo, nên vector không bao giờ lệch khỏi ảnh. Đây là ưu điểm so với cách giữ tệp `.npy` và `.csv` song song.
 - **Tách vector thô và vector PCA thành hai bảng**: vector PCA dùng để xếp hạng nhanh, vector thô dùng để giải thích theo nhóm và để huấn luyện lại PCA mà không phải trích lại từ ảnh.
 - `feature_groups` là **siêu dữ liệu về chính vector** (giống từ điển dữ liệu), cho biết cách cắt vector 1 286 chiều.
 - `pca_model` có ràng buộc `CHECK (id = 1)` để đảm bảo chỉ tồn tại một mô hình hiện hành.
-- Kết hợp được **truy vấn ngữ nghĩa và truy vấn nội dung**, ví dụ "lấy vector của các ảnh có Eyeglasses = 1" bằng một phép JOIN giữa `attributes` và `features_pca`.
+- Kết hợp được **lọc theo siêu dữ liệu và tìm theo nội dung**, ví dụ chỉ lấy vector của ảnh thuộc `gallery` bằng một phép JOIN giữa `images` và `features_pca`.
 
 Ví dụ truy vấn SQL trực tiếp:
 
@@ -403,10 +402,12 @@ SELECT person_id, COUNT(*) AS n
 FROM images WHERE split = 'gallery'
 GROUP BY person_id ORDER BY n DESC LIMIT 5;
 
--- Vector PCA của các ảnh đeo kính
-SELECT i.file_name, f.vector
+-- Vector PCA của toàn bộ gallery (nạp vào ma trận M khi khởi động)
+SELECT i.file_name, i.person_id, f.vector
 FROM images i
-JOIN attributes a   ON a.image_id = i.image_id
 JOIN features_pca f ON f.image_id = i.image_id
-WHERE a.Eyeglasses = 1 AND i.split = 'gallery';
+WHERE i.split = 'gallery';
+
+-- Số ảnh theo từng tập: gallery 1000, query_same 100, query_unseen 50
+SELECT split, COUNT(*) FROM images GROUP BY split;
 ```

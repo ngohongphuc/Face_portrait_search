@@ -7,8 +7,7 @@ PHẦN 3 của đề bài: trích rút đặc trưng và xây dựng CSDL quản
 chỉ còn phải so khớp vector, không phải xử lý lại ảnh trong kho.
 
 Quy trình:
-    1. Nạp danh mục ảnh từ data/dataset.csv và data/queries.csv vào bảng images,
-       kèm 23 nhãn ngữ nghĩa vào bảng attributes.
+    1. Nạp danh mục ảnh từ data/dataset.csv và data/queries.csv vào bảng images.
     2. Với từng ảnh: tách nền -> trích 4 nhóm đặc trưng -> chuẩn hoá L2 riêng
        từng nhóm -> nối thành vector thô 1 286 chiều -> chuẩn hoá L2 toàn vector
        -> ghi vào bảng features_raw.
@@ -36,7 +35,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 import config as C
-from db import THUOC_TINH, FeatureDB
+from db import FeatureDB
 from feature_extractors import RAW_DIM, extract_from_image
 from preprocess import FaceProcessor
 from segmentation import create_foreground_mask
@@ -46,7 +45,7 @@ from segmentation import create_foreground_mask
 #  BƯỚC 1: NẠP DANH MỤC ẢNH                                             #
 # ===================================================================== #
 def nap_danh_muc(db: FeatureDB) -> int:
-    """Đọc dataset.csv + queries.csv, ghi vào bảng images và attributes."""
+    """Đọc dataset.csv + queries.csv, ghi vào bảng images."""
     n = 0
     for csv_path, thu_muc in ((C.ROOT / "data" / "dataset.csv", C.DATASET_DIR),
                               (C.ROOT / "data" / "queries.csv", C.QUERY_DIR)):
@@ -74,10 +73,9 @@ def nap_danh_muc(db: FeatureDB) -> int:
             if img is None:
                 continue
             h, w = img.shape[:2]
-            iid = db.them_anh(ten, r["person_id"], split,
-                              duong_dan.relative_to(C.ROOT),
-                              w, h, r.get("source_file"))
-            db.them_thuoc_tinh(iid, {t: r.get(t, 0) for t in THUOC_TINH})
+            db.them_anh(ten, r["person_id"], split,
+                        duong_dan.relative_to(C.ROOT),
+                        w, h, r.get("source_file"))
             n += 1
         db.commit()
     return n

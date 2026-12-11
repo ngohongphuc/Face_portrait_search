@@ -174,8 +174,8 @@ python 1_extract_offline.py
 
 **Việc script làm, theo ba giai đoạn:**
 
-1. Dựng 6 bảng trong `database/database.db`, nạp danh mục 1 150 ảnh cùng 23 nhãn
-   ngữ nghĩa vào bảng `images` và `attributes`.
+1. Dựng 5 bảng trong `database/database.db`, nạp danh mục 1 150 ảnh vào bảng
+   `images`.
 2. Với từng ảnh: tách nền → trích 4 nhóm đặc trưng → chuẩn hoá L2 hai cấp → nối
    thành vector thô 1 286 chiều → ghi vào bảng `features_raw`.
 3. Huấn luyện `StandardScaler` + `PCA` **chỉ trên 1 000 ảnh CSDL**, chiếu cả
@@ -264,12 +264,11 @@ truy vấn thất bại, và bảng điểm dạng hình.
 
 ## 5. Cơ sở dữ liệu đặc trưng
 
-Toàn bộ hệ thống lưu trong một tệp SQLite duy nhất `database/database.db`, gồm 6 bảng:
+Toàn bộ hệ thống lưu trong một tệp SQLite duy nhất `database/database.db`, gồm 5 bảng:
 
 | Bảng | Nội dung |
 |---|---|
 | `images` | Mỗi dòng một ảnh: tên tệp, `person_id`, thuộc tập nào, đường dẫn, kích thước |
-| `attributes` | 23 nhãn ngữ nghĩa lấy từ CelebA-HQ (Young, Smiling, Eyeglasses, Bangs…) |
 | `feature_groups` | Mô tả 4 nhóm đặc trưng: tên, vị trí bắt đầu, số chiều |
 | `features_raw` | Vector thô 1 286 chiều, lưu dạng BLOB `float32` |
 | `features_pca` | Vector 256 chiều sau PCA, lưu dạng BLOB `float32` |
